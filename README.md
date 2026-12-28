@@ -1,7 +1,7 @@
 # Macro
 Free, fully optimized calorie tracking app
 
-An iPhone app built with React Native and Expo. The phases and their gates are in `PLAN.md`. Current state: Phase 0, a HealthKit diagnostic. There is no food logging yet.
+An iPhone app built with React Native and Expo. The phases and their gates are in `PLAN.md`. Current state: Phase 0, a HealthKit diagnostic. Gate 0 result (reported by the owner): the app signs and runs on the iPhone, and the Health numbers match Apple's apps. The Release build offline check in Step 0.6 is not yet confirmed. There is no food logging yet.
 
 ## Setup
 
@@ -32,6 +32,10 @@ npx expo run:ios --device
 4. If signing needs a team, open `ios/*.xcworkspace`, select the target, then Signing & Capabilities, and choose your Personal Team. Save its Team ID as `expo.ios.appleTeamId` in `app.json`, because `ios/` is generated and can be overwritten.
 5. If iOS blocks the app, trust the developer under Settings → General → VPN & Device Management.
 6. Allow every Health category when asked.
+
+If the build fails with `Sandbox: bash deny file-write-create … ip.txt`, set **User Script Sandboxing** to **No** in the Macro target's Build Settings, and decline Xcode's offer to update to recommended settings.
+
+A normal build loads its code from the Mac: keep `npx expo start` running, with both devices on the same Wi-Fi.
 
 ### Release build
 
