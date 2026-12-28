@@ -81,7 +81,7 @@ export function FoodForm({ input, day }: { input: ReviewInput; day?: string }) {
   const [chosenUnit, setUnit] = useState<Unit>(input.unit ?? units[0]);
   const unit = units.includes(chosenUnit) ? chosenUnit : units[0];
   const [typedAmount, setAmount] = useState<string | null>(text(input.amount ?? null) || null);
-  // Until an amount is typed it follows the unit, so 100 g never becomes 100 servings.
+  // `null` follows the unit, so that picking another unit never turns 100 g into 100 servings.
   const amountText = typedAmount ?? defaultAmount(unit);
   const amount = parseDecimal(amountText);
 
@@ -151,7 +151,11 @@ export function FoodForm({ input, day }: { input: ReviewInput; day?: string }) {
           label="Unit"
           options={units.map((u) => ({ value: u, title: unitTitle(u) }))}
           value={unit}
-          onChange={setUnit}
+          onChange={(value) => {
+            if (value === unit) return;
+            setUnit(value);
+            setAmount(null);
+          }}
         />
       </View>
 

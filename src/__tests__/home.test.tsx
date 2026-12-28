@@ -103,6 +103,23 @@ test('one tap logs an entry again, and a double tap does not log it twice', asyn
   expect(await getDay(db, today)).toHaveLength(2);
 });
 
+test('logging again after midnight uses the new day', async () => {
+  jest.useFakeTimers({ advanceTimers: true, now: new Date(2026, 2, 7, 23, 59) });
+  try {
+    await log('Toast', '2026-03-07');
+    await show(<HomeScreen />);
+    const plus = await screen.findByRole('button', { name: 'Log Toast again' });
+
+    jest.setSystemTime(new Date(2026, 2, 8, 0, 1));
+    await fireEvent.press(plus);
+
+    await waitFor(async () => expect(await getDay(db, '2026-03-08')).toHaveLength(1));
+    expect(await getDay(db, '2026-03-07')).toHaveLength(1);
+  } finally {
+    jest.useRealTimers();
+  }
+});
+
 test('delete can be undone', async () => {
   const id = await log('Toast');
   await show(<HomeScreen />);

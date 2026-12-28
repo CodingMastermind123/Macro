@@ -147,6 +147,7 @@ test('offers servings only with a serving size, and resets the amount with the u
   expect(screen.queryByLabelText('Unit: servings')).toBeNull();
 
   await type('Serving size', '40');
+  await type('Amount', '250');
   await fireEvent.press(screen.getByLabelText('Unit: servings'));
 
   expect(screen.getByLabelText('Amount')).toHaveDisplayValue('1');
