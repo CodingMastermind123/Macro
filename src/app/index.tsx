@@ -16,7 +16,7 @@ import {
   type LogEntry,
   relog,
 } from '@/db/repos/logEntries';
-import { addDays } from '@/domain/dates';
+import { addDays, toDayKey } from '@/domain/dates';
 import type { Nutrients } from '@/domain/types';
 
 interface DayLog {
@@ -53,6 +53,11 @@ export default function HomeScreen() {
   useFocusEffect(
     useCallback(() => {
       load();
+      // Undo is only offered until the screen or the day is left.
+      return () => {
+        setDeleted(null);
+        setError(null);
+      };
     }, [load]),
   );
 
@@ -101,7 +106,16 @@ export default function HomeScreen() {
 
   return (
     <View style={styles.fill}>
-      <Stack.Screen options={{ title: 'Macro' }} />
+      <Stack.Screen
+        options={{
+          title: 'Macro',
+          headerRight: () => (
+            <Link href="/settings" style={[styles.headerLink, { color: colors.primary }]}>
+              Settings
+            </Link>
+          ),
+        }}
+      />
       <FlatList
         contentInsetAdjustmentBehavior="automatic"
         data={shown?.entries ?? []}
@@ -130,7 +144,8 @@ export default function HomeScreen() {
             title={item.food.name}
             detail={`${formatAmount(item.amount, item.unit)} · ${formatKcal(item.totals.kcal)} kcal · ${formatMacros(item.totals)}`}
             onPress={() => router.push({ pathname: '/review', params: { entry: item.id } })}
-            onRelog={() => change(() => relog(db, item.id, day))}
+            // The date is read now, in case midnight passed with the screen open.
+            onRelog={() => change(() => relog(db, item.id, pastDay ?? toDayKey(new Date())))}
             swipeAction={{ label: 'Delete', run: () => remove(item) }}
           />
         )}
@@ -179,5 +194,6 @@ const styles = StyleSheet.create({
   undoText: { flex: 1, fontSize: 15 },
   undoButton: { minWidth: 64, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   undoLabel: { fontSize: 17, fontWeight: '600' },
+  headerLink: { fontSize: 17, padding: 12 },
   devLink: { fontSize: 15, padding: 16, textAlign: 'center' },
 });
