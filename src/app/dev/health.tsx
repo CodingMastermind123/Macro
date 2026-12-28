@@ -1,4 +1,4 @@
-import { Stack, useTheme } from 'expo-router';
+import { Redirect, Stack, useTheme } from 'expo-router';
 import { useState } from 'react';
 import { Button, ScrollView, StyleSheet, Text, View } from 'react-native';
 
@@ -67,7 +67,12 @@ async function loadReport(): Promise<Report> {
   return report;
 }
 
-export default function HealthDiagnosticScreen() {
+/** Development builds only. It is a diagnostic, not part of the product. */
+export default function HealthDiagnosticRoute() {
+  return __DEV__ ? <HealthDiagnosticScreen /> : <Redirect href="/" />;
+}
+
+function HealthDiagnosticScreen() {
   const { colors } = useTheme();
   const [report, setReport] = useState<Report | null>(null);
   const [loading, setLoading] = useState(false);

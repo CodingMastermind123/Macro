@@ -1,7 +1,17 @@
 # Macro
 Free, fully optimized calorie tracking app
 
-An iPhone app built with React Native and Expo. The phases and their gates are in `PLAN.md`. Current state: Phase 0, a HealthKit diagnostic. There is no food logging yet.
+An iPhone app built with React Native and Expo. The phases and their gates are in `PLAN.md`.
+
+Current state: Phase 1, core logging, is written and tested on Linux. **Gate 1 is not yet passed**: it has not been built or used on the iPhone. Phase 0 (HealthKit signing and numbers) is complete, as reported by the owner.
+
+## What it does
+
+- Log food by manual entry. Search, barcode and photo come in later phases.
+- See the day's calories, protein, carbs and fat, and browse earlier days.
+- Log a recent food again with "+", keeping the amount. Tap an entry to change its amount, or swipe it left to delete it.
+- Keep foods in "My foods". Swipe one left to remove it.
+- Export a backup, restore it, or export the log as CSV, under Settings.
 
 ## Setup
 
@@ -16,6 +26,8 @@ npm run check
 ```
 
 `check` runs the typecheck, lint and tests, and works on any machine.
+
+The Health diagnostic link appears only in development builds.
 
 ## Running on the iPhone
 
@@ -33,6 +45,10 @@ npx expo run:ios --device
 5. If iOS blocks the app, trust the developer under Settings → General → VPN & Device Management.
 6. Allow every Health category when asked.
 
+If the build fails with `Sandbox: bash deny file-write-create … ip.txt`, set **User Script Sandboxing** to **No** in the Macro target's Build Settings, and decline Xcode's offer to update to recommended settings.
+
+A normal build loads its code from the Mac: keep `npx expo start` running, with both devices on the same Wi-Fi.
+
 ### Release build
 
 A Release build runs without the Mac:
@@ -41,4 +57,14 @@ A Release build runs without the Mac:
 npx expo run:ios --device --configuration Release
 ```
 
-With a free Apple ID the app expires after 7 days. Install again **over** the existing app. Do not delete it first, because that deletes its data.
+With a free Apple ID the app expires after 7 days. Install again **over** the existing app, with the same bundle identifier and team. Do not delete it first, because that deletes its data. An app that will not open after a week has expired, not lost its data.
+
+## Backup
+
+The data exists only on the phone. Once a week, before reinstalling, open Settings → **Export backup** and save the file to Files or iCloud Drive.
+
+**Restore from backup** replaces everything in the app with the file. A backup from a newer version of the app is refused. The CSV export is for spreadsheets and cannot be restored.
+
+### Patched dependency
+
+`patches/` holds a fix for `expo-modules-jsi`, which does not compile with Xcode 26.2 or newer ([expo/expo#52754](https://github.com/expo/expo/issues/52754)). `npm install` applies it. When upgrading Expo, check whether the fix has shipped, and delete the patch if it has.
