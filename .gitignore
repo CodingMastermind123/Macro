@@ -45,3 +45,6 @@ example
 # secrets and deploy state
 .env
 .vercel
+# @generated expo skills start
+.claude/skills/expo-sqlite
+# @generated expo skills end
