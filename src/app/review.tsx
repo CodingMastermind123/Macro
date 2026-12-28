@@ -1,7 +1,7 @@
 // Every food input ends here.
 import { Stack, useLocalSearchParams, useTheme } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { ScrollView, StyleSheet, Text } from 'react-native';
 
 import { AmountForm } from '@/components/AmountForm';
 import { useDb } from '@/components/DatabaseProvider';
@@ -46,7 +46,9 @@ export default function ReviewScreen() {
       {loaded && 'input' in loaded && <FoodForm input={loaded.input} day={params.day} />}
       {loaded && 'entry' in loaded && <AmountForm entry={loaded.entry} />}
       {loaded && 'problem' in loaded && (
-        <Text style={[styles.problem, { color: colors.text }]}>{loaded.problem}</Text>
+        <ScrollView contentInsetAdjustmentBehavior="automatic">
+          <Text style={[styles.problem, { color: colors.text }]}>{loaded.problem}</Text>
+        </ScrollView>
       )}
     </>
   );

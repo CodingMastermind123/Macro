@@ -1,3 +1,4 @@
+import { isLiquidGlassAvailable } from 'expo-glass-effect';
 import { useTheme } from 'expo-router';
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -21,13 +22,18 @@ interface Props {
 export function ReviewLayout({ children, totals, saveDisabled, onSave, error }: Props) {
   const { colors } = useTheme();
   const headerHeight = useHeaderHeight();
+  // With Liquid Glass the header is transparent and the screen starts underneath
+  // it, so there is no header height to make up for above the keyboard.
+  const keyboardOffset = isLiquidGlassAvailable() ? 0 : headerHeight;
   const { bottom } = useSafeAreaInsets();
   return (
     <KeyboardAvoidingView
       behavior="padding"
-      keyboardVerticalOffset={headerHeight}
+      keyboardVerticalOffset={keyboardOffset}
       style={styles.fill}>
       <ScrollView
+        // Keeps the top of the form below a transparent header.
+        contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag">

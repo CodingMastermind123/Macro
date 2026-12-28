@@ -76,6 +76,12 @@ test('manual entry logs one serving to today', async () => {
   expect(await getSavedFoods(db)).toEqual([]);
 });
 
+test('the top of the form is not left behind a transparent header', async () => {
+  await open();
+  const [scroll] = screen.root!.queryAll((node) => node.type === 'RCTScrollView');
+  expect(scroll.props.contentInsetAdjustmentBehavior).toBe('automatic');
+});
+
 test('the switch saves the food, and a past day is logged to', async () => {
   await open({ day: '2026-01-05' });
   await fill();
