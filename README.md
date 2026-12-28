@@ -1,7 +1,7 @@
 # Macro
 Free, fully optimized calorie tracking app
 
-An iPhone app built with React Native and Expo. The phases and their gates are in `PLAN.md`. Current state: Phase 0, a HealthKit diagnostic. Gate 0 result (reported by the owner): the app signs and runs on the iPhone, and the Health numbers match Apple's apps. The Release build offline check in Step 0.6 is not yet confirmed. There is no food logging yet.
+An iPhone app built with React Native and Expo. The phases and their gates are in `PLAN.md`. Current state: Phase 0, a HealthKit diagnostic. Gate 0 result (reported by the owner): the app signs and runs on the iPhone, and the Health numbers match Apple's apps. The Release build also opens offline without the Mac, so Phase 0 is complete. There is no food logging yet.
 
 ## Setup
 
