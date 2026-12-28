@@ -42,3 +42,7 @@ npx expo run:ios --device --configuration Release
 ```
 
 With a free Apple ID the app expires after 7 days. Install again **over** the existing app. Do not delete it first, because that deletes its data.
+
+### Patched dependency
+
+`patches/` holds a fix for `expo-modules-jsi`, which does not compile with Xcode 26.2 or newer ([expo/expo#52754](https://github.com/expo/expo/issues/52754)). `npm install` applies it. When upgrading Expo, check whether the fix has shipped, and delete the patch if it has.
