@@ -9,11 +9,9 @@ import { Choice } from './Choice';
 import { useDb } from './DatabaseProvider';
 import { Field } from './Field';
 import { SOURCE_NAMES, unitTitle } from './FoodForm';
-import { formatKcal, formatMacros } from './format';
+import { BASIS_NAMES, formatKcal, formatMacros } from './format';
 import { ReviewLayout } from './ReviewLayout';
 import { useSaveOnce } from './useSaveOnce';
-
-const BASIS_NAMES = { per_serving: 'Per serving', per_100g: 'Per 100 g', per_100ml: 'Per 100 ml' };
 
 /** Corrects how much of a past entry was eaten. Its nutrition is its own snapshot. */
 export function AmountForm({ entry }: { entry: LogEntry }) {

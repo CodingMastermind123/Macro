@@ -18,7 +18,7 @@ import type { ReviewInput } from '@/services/drafts';
 import { Choice } from './Choice';
 import { useDb } from './DatabaseProvider';
 import { Field } from './Field';
-import { formatDay } from './format';
+import { BASIS_NAMES, formatDay } from './format';
 import { ReviewLayout } from './ReviewLayout';
 import { useSaveOnce } from './useSaveOnce';
 
@@ -29,11 +29,10 @@ export const SOURCE_NAMES: Record<FoodSource, string> = {
   ai_estimate: 'AI estimate',
 };
 
-const BASES: { value: Basis; title: string }[] = [
-  { value: 'per_serving', title: 'Per serving' },
-  { value: 'per_100g', title: 'Per 100 g' },
-  { value: 'per_100ml', title: 'Per 100 ml' },
-];
+const BASES = (['per_serving', 'per_100g', 'per_100ml'] satisfies Basis[]).map((value) => ({
+  value,
+  title: BASIS_NAMES[value],
+}));
 
 const NUTRIENTS: { key: keyof PartialNutrients; label: string }[] = [
   { key: 'kcal', label: 'Calories (kcal)' },

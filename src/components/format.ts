@@ -1,6 +1,12 @@
 // Rounding happens here, for display only. Stored values are never rounded.
 import { addDays, dayKeyToLocalDate } from '@/domain/dates';
-import type { Nutrients, PartialNutrients, Unit } from '@/domain/types';
+import type { Basis, Nutrients, PartialNutrients, Unit } from '@/domain/types';
+
+export const BASIS_NAMES: Record<Basis, string> = {
+  per_serving: 'Per serving',
+  per_100g: 'Per 100 g',
+  per_100ml: 'Per 100 ml',
+};
 
 export const formatKcal = (value: number | null) =>
   value === null ? '—' : Math.round(value).toLocaleString('en-US');
