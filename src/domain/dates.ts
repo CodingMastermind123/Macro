@@ -31,3 +31,8 @@ export function daysBetween(a: string, b: string): number {
   // UTC has no daylight saving, so every UTC day has the same length.
   return (Date.UTC(...parseDayKey(b)) - Date.UTC(...parseDayKey(a))) / 86_400_000;
 }
+
+/** True for a real calendar date written as "YYYY-MM-DD". */
+export function isDayKey(text: string): boolean {
+  return /^[1-9]\d{3}-\d{2}-\d{2}$/.test(text) && toDayKey(dayKeyToLocalDate(text)) === text;
+}

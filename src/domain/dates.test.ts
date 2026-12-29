@@ -1,4 +1,11 @@
-import { addDays, dayKeyToLocalDate, daysBetween, startOfLocalDay, toDayKey } from './dates';
+import {
+  addDays,
+  dayKeyToLocalDate,
+  daysBetween,
+  isDayKey,
+  startOfLocalDay,
+  toDayKey,
+} from './dates';
 
 // Run under TZ=America/Chicago (daylight saving) and TZ=Asia/Kolkata as well.
 
@@ -37,4 +44,11 @@ test('daysBetween counts whole calendar days across clock changes', () => {
   expect(daysBetween('2026-11-02', '2026-10-31')).toBe(-2);
   expect(daysBetween('2028-02-01', '2028-03-01')).toBe(29);
   expect(daysBetween('2026-06-15', '2026-06-15')).toBe(0);
+});
+
+test('recognizes only real dates as day keys', () => {
+  expect(isDayKey('2024-02-29')).toBe(true);
+  for (const text of ['2025-02-29', '2025-13-01', '2025-1-1', '25-01-01', '0099-01-01', '', 'abc']) {
+    expect(isDayKey(text)).toBe(false);
+  }
 });
