@@ -54,6 +54,39 @@ export const BACKUP_TABLES = {
     updated_at: 'text',
   },
   app_state: { key: 'text', value: 'text' },
+  profile: {
+    id: 'number',
+    sex: 'text',
+    birth_date: 'text',
+    height_cm: 'number',
+    activity_factor: 'number',
+  },
+  goals: {
+    id: 'text',
+    start_weight_kg: 'number',
+    goal_weight_kg: 'number',
+    rate_lb_per_week: 'number',
+    protein_g_per_lb: 'number',
+    fat_pct: 'number',
+    created_at: 'text',
+    is_active: 'number',
+  },
+  targets: {
+    effective_day: 'text',
+    kcal: 'number',
+    protein_g: 'number',
+    carbs_g: 'number',
+    fat_g: 'number',
+    burn_kcal: 'number',
+    method: 'text',
+  },
+  weight_entries: {
+    id: 'text',
+    day: 'text',
+    weight_kg: 'number',
+    created_at: 'text',
+    updated_at: 'text',
+  },
 } satisfies Record<string, Record<string, ColumnType>>;
 
 export type TableName = keyof typeof BACKUP_TABLES;
@@ -61,6 +94,17 @@ export type Row = Record<string, SqlValue>;
 export type Tables = Record<TableName, Row[]>;
 
 export const TABLE_NAMES = Object.keys(BACKUP_TABLES) as TableName[];
+
+/** The schema version that added each table. Older backups do not have it. */
+export const TABLE_SINCE: Record<TableName, number> = {
+  foods: 1,
+  log_entries: 1,
+  app_state: 1,
+  profile: 2,
+  goals: 2,
+  targets: 2,
+  weight_entries: 2,
+};
 
 /** All tables as of one moment. */
 export function readAllTables(db: Db): Promise<Tables> {

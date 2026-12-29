@@ -31,9 +31,17 @@ test('restores only after the owner confirms replacing everything', async () => 
   const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
   mocked.pickBackup.mockResolvedValue({
     formatVersion: 1,
-    schemaVersion: 1,
+    schemaVersion: 2,
     exportedAt: new Date().toISOString(),
-    tables: { foods: [], log_entries: [], app_state: [] },
+    tables: {
+      foods: [],
+      log_entries: [],
+      app_state: [],
+      profile: [],
+      goals: [],
+      targets: [],
+      weight_entries: [],
+    },
   });
   await open();
 

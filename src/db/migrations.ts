@@ -58,6 +58,46 @@ export const MIGRATIONS: string[] = [
     value TEXT NOT NULL
   );
   `,
+  `
+  CREATE TABLE profile (
+    id INTEGER PRIMARY KEY NOT NULL CHECK (id = 1),
+    sex TEXT NOT NULL CHECK (sex IN ('male', 'female')),
+    birth_date TEXT NOT NULL CHECK (birth_date GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+    height_cm REAL NOT NULL CHECK (height_cm > 0),
+    activity_factor REAL NOT NULL CHECK (activity_factor > 0)
+  );
+
+  CREATE TABLE goals (
+    id TEXT PRIMARY KEY NOT NULL,
+    start_weight_kg REAL NOT NULL CHECK (start_weight_kg > 0),
+    goal_weight_kg REAL NOT NULL CHECK (goal_weight_kg > 0),
+    rate_lb_per_week REAL NOT NULL,
+    protein_g_per_lb REAL NOT NULL CHECK (protein_g_per_lb > 0),
+    fat_pct REAL NOT NULL CHECK (fat_pct > 0),
+    created_at TEXT NOT NULL,
+    is_active INTEGER NOT NULL CHECK (is_active IN (0, 1))
+  );
+  CREATE UNIQUE INDEX goals_active ON goals (is_active) WHERE is_active = 1;
+
+  CREATE TABLE targets (
+    effective_day TEXT PRIMARY KEY NOT NULL
+      CHECK (effective_day GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+    kcal REAL NOT NULL CHECK (kcal > 0),
+    protein_g REAL NOT NULL CHECK (protein_g >= 0),
+    carbs_g REAL NOT NULL CHECK (carbs_g >= 0),
+    fat_g REAL NOT NULL CHECK (fat_g >= 0),
+    burn_kcal REAL NOT NULL CHECK (burn_kcal > 0),
+    method TEXT NOT NULL CHECK (method IN ('formula', 'healthkit', 'adaptive', 'manual'))
+  );
+
+  CREATE TABLE weight_entries (
+    id TEXT PRIMARY KEY NOT NULL,
+    day TEXT NOT NULL UNIQUE CHECK (day GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]'),
+    weight_kg REAL NOT NULL CHECK (weight_kg > 0),
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  );
+  `,
 ];
 
 export class NewerDatabaseError extends Error {

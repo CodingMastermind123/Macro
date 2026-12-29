@@ -13,6 +13,7 @@ import {
   replaceAllTables,
   type Row,
   TABLE_NAMES,
+  TABLE_SINCE,
   type Tables,
 } from '@/db/repos/backup';
 import { toDayKey } from '@/domain/dates';
@@ -64,12 +65,13 @@ export function parseBackup(json: string): Backup {
   if (schemaVersion > SCHEMA_VERSION) {
     fail('it was made by a newer version of Macro. Install that version first');
   }
-  // There is only schema 1 so far. The migration that adds schema 2 must also
-  // upgrade version 1 data here.
   if (typeof exportedAt !== 'string') fail('missing export date');
   if (!isObject(tables)) fail('missing tables');
 
   for (const table of TABLE_NAMES) {
+    // Upgrades an older backup: a table that did not exist yet was empty. A
+    // migration that changes an existing table must upgrade its rows here too.
+    if (TABLE_SINCE[table] > schemaVersion) tables[table] = [];
     const rows = tables[table];
     if (!Array.isArray(rows)) fail(`missing table ${table}`);
     const columns = Object.entries(BACKUP_TABLES[table]) as [string, ColumnType][];

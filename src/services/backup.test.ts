@@ -2,7 +2,14 @@ import { getDocumentAsync } from 'expo-document-picker';
 import { shareAsync } from 'expo-sharing';
 
 import type { Db } from '@/db/createDb';
-import { BACKUP_TABLES, readAllTables, replaceAllTables, TABLE_NAMES } from '@/db/repos/backup';
+import {
+  BACKUP_TABLES,
+  readAllTables,
+  replaceAllTables,
+  TABLE_NAMES,
+  type Tables,
+} from '@/db/repos/backup';
+import { saveGoalPlan } from '@/db/repos/goals';
 import { logFood } from '@/db/repos/logEntries';
 import { openTestDb } from '@/db/testDb';
 import { emptyDraft } from '@/services/drafts';
@@ -15,6 +22,7 @@ import {
   parseBackup,
   pickBackup,
   restoreBackup,
+  SCHEMA_VERSION,
 } from './backup';
 
 const mockFiles = new Map<string, string>();
@@ -63,8 +71,28 @@ async function filled() {
   await addFood(db, 'Toast');
   await addFood(db, 'Egg');
   await db.run("INSERT INTO app_state (key, value) VALUES ('a', '1')");
+  await saveGoalPlan(
+    db,
+    {
+      profile: { sex: 'female', birthDate: '2000-01-01', heightCm: 165, activityFactor: 1.2 },
+      goal: { startWeightKg: 70, goalWeightKg: 62, rateLbPerWeek: 0.5, proteinGPerLb: 0.8, fatPct: 28 },
+      target: {
+        effectiveDay: '2026-03-08',
+        kcal: 1500,
+        proteinG: 123,
+        carbsG: 147,
+        fatG: 47,
+        burnKcal: 1750.5,
+        method: 'formula',
+      },
+      weighIn: { day: '2026-03-08', weightKg: 70 },
+    },
+    NOW,
+  );
   return db;
 }
+
+const empty = () => Object.fromEntries(TABLE_NAMES.map((name) => [name, []])) as unknown as Tables;
 
 test('the backup covers every table and column in the database', async () => {
   const db = await openTestDb();
@@ -92,7 +120,7 @@ test('export, wipe and restore give identical rows', async () => {
   const json = mockFiles.get('cache/macro-backup-2026-03-08.json')!;
   expect(shareAsync).toHaveBeenCalledWith('cache/macro-backup-2026-03-08.json', expect.anything());
 
-  await replaceAllTables(db, { foods: [], log_entries: [], app_state: [] });
+  await replaceAllTables(db, empty());
   expect(await db.all('SELECT * FROM log_entries')).toEqual([]);
   await restoreBackup(db, parseBackup(json));
 
@@ -111,7 +139,7 @@ test('restore replaces what was there', async () => {
 
 test.each<[string, (backup: any) => unknown, RegExp]>([
   ['wrong format version', (b) => (b.formatVersion = 2), /unknown format/],
-  ['a newer schema', (b) => (b.schemaVersion = 2), /newer version/],
+  ['a newer schema', (b) => (b.schemaVersion = SCHEMA_VERSION + 1), /newer version/],
   ['no schema version', (b) => delete b.schemaVersion, /schema version/],
   ['a missing table', (b) => delete b.tables.foods, /missing table foods/],
   ['a row that is not a record', (b) => b.tables.foods.push(3), /not a record/],
@@ -122,6 +150,23 @@ test.each<[string, (backup: any) => unknown, RegExp]>([
   const backup = JSON.parse(JSON.stringify(await buildBackup(await filled())));
   damage(backup);
   expect(() => parseBackup(JSON.stringify(backup))).toThrow(message);
+});
+
+test('a version 1 backup restores, with the newer tables left empty', async () => {
+  const old = await buildBackup(await filled());
+  const { foods, log_entries, app_state } = old.tables;
+  const json = JSON.stringify({ ...old, schemaVersion: 1, tables: { foods, log_entries, app_state } });
+
+  const db = await filled();
+  await restoreBackup(db, parseBackup(json));
+
+  expect(await readAllTables(db)).toEqual({ ...empty(), foods, log_entries, app_state });
+});
+
+test('a current backup must have every table', async () => {
+  const backup = JSON.parse(JSON.stringify(await buildBackup(await filled())));
+  delete backup.tables.weight_entries;
+  expect(() => parseBackup(JSON.stringify(backup))).toThrow(/missing table weight_entries/);
 });
 
 test('rejects text that is not JSON', () => {

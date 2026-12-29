@@ -13,7 +13,33 @@ test('migrates an empty database', async () => {
   const db = openRawTestDb();
   await migrate(db);
   expect(await version(db)).toBe(MIGRATIONS.length);
-  expect(await tables(db)).toEqual(['app_state', 'foods', 'log_entries']);
+  expect(await tables(db)).toEqual([
+    'app_state',
+    'foods',
+    'goals',
+    'log_entries',
+    'profile',
+    'targets',
+    'weight_entries',
+  ]);
+});
+
+test('upgrades a database with data from version 1', async () => {
+  const db = openRawTestDb();
+  await migrate(db, MIGRATIONS.slice(0, 1));
+  await db.run(
+    `INSERT INTO log_entries (id, day, logged_at, name, source, basis, base_kcal, base_protein_g,
+       base_carbs_g, base_fat_g, amount, unit, kcal, protein_g, carbs_g, fat_g, created_at, updated_at)
+     VALUES ('e', '2026-03-08', 'x', 'Toast', 'manual', 'per_serving', 1, 1, 1, 1, 1, 'serving', 1, 1,
+       1, 1, 'x', 'x')`,
+  );
+  const before = await db.all('SELECT * FROM log_entries');
+
+  await migrate(db);
+
+  expect(await version(db)).toBe(MIGRATIONS.length);
+  expect(await db.all('SELECT * FROM log_entries')).toEqual(before);
+  expect(await db.all('SELECT * FROM targets')).toEqual([]);
 });
 
 test('opening again changes nothing and keeps the data', async () => {
