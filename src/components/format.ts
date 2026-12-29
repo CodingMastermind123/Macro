@@ -1,6 +1,7 @@
 // Rounding happens here, for display only. Stored values are never rounded.
 import { addDays, dayKeyToLocalDate } from '@/domain/dates';
 import type { Basis, Nutrients, PartialNutrients, Unit } from '@/domain/types';
+import { kgToLb } from '@/domain/units';
 
 export const BASIS_NAMES: Record<Basis, string> = {
   per_serving: 'Per serving',
@@ -16,6 +17,20 @@ export const formatGrams = (value: number | null) =>
 
 export const formatMacros = (n: PartialNutrients | Nutrients) =>
   `P ${formatGrams(n.proteinG)} g · C ${formatGrams(n.carbsG)} g · F ${formatGrams(n.fatG)} g`;
+
+export const formatTotals = (totals: Nutrients | null) =>
+  totals
+    ? `${formatKcal(totals.kcal)} kcal · ${formatMacros(totals)}`
+    : 'Fill in the marked fields to see the total';
+
+export const formatLb = (kg: number | null) => (kg === null ? '—' : kgToLb(kg).toFixed(1));
+
+export const formatDate = (day: string) =>
+  dayKeyToLocalDate(day).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
 
 export function formatAmount(amount: number, unit: Unit): string {
   const value = Math.round(amount * 100) / 100;

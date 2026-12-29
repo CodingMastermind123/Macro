@@ -27,7 +27,7 @@ export function MacroBar({ label, grams, target }: Props) {
               styles.fill,
               {
                 backgroundColor: colors.primary,
-                width: `${Math.min(100, (100 * (grams ?? 0)) / target)}%`,
+                width: `${target > 0 ? Math.min(100, (100 * (grams ?? 0)) / target) : 0}%`,
               },
             ]}
           />

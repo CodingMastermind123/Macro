@@ -8,9 +8,9 @@ import { availableUnits, computeTotals, isValidAmount, parseDecimal } from '@/do
 import { Choice } from './Choice';
 import { useDb } from './DatabaseProvider';
 import { Field } from './Field';
+import { FormLayout } from './FormLayout';
 import { SOURCE_NAMES, unitTitle } from './FoodForm';
-import { BASIS_NAMES, formatKcal, formatMacros } from './format';
-import { ReviewLayout } from './ReviewLayout';
+import { BASIS_NAMES, formatKcal, formatMacros, formatTotals } from './format';
 import { useSaveOnce } from './useSaveOnce';
 
 /** Corrects how much of a past entry was eaten. Its nutrition is its own snapshot. */
@@ -34,7 +34,7 @@ export function AmountForm({ entry }: { entry: LogEntry }) {
   };
 
   return (
-    <ReviewLayout totals={totals} saveDisabled={!totals || saving} onSave={onSave} error={error}>
+    <FormLayout summary={formatTotals(totals)} saveDisabled={!totals || saving} onSave={onSave} error={error}>
       <Text style={[styles.name, { color: colors.text }]}>{food.name}</Text>
       <Text style={{ color: colors.text }}>
         {[food.brand, `Source: ${SOURCE_NAMES[food.source]}`].filter(Boolean).join(' · ')}
@@ -59,7 +59,7 @@ export function AmountForm({ entry }: { entry: LogEntry }) {
       <Text style={{ color: colors.text }}>
         {BASIS_NAMES[food.basis]}: {formatKcal(food.kcal)} kcal · {formatMacros(food)}
       </Text>
-    </ReviewLayout>
+    </FormLayout>
   );
 }
 

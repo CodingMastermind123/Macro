@@ -18,8 +18,8 @@ import type { ReviewInput } from '@/services/drafts';
 import { Choice } from './Choice';
 import { useDb } from './DatabaseProvider';
 import { Field } from './Field';
-import { BASIS_NAMES, formatDay } from './format';
-import { ReviewLayout } from './ReviewLayout';
+import { FormLayout } from './FormLayout';
+import { BASIS_NAMES, formatDay, formatTotals } from './format';
 import { useSaveOnce } from './useSaveOnce';
 
 export const SOURCE_NAMES: Record<FoodSource, string> = {
@@ -123,7 +123,7 @@ export function FoodForm({ input, day }: { input: ReviewInput; day?: string }) {
   };
 
   return (
-    <ReviewLayout totals={totals} saveDisabled={!totals || saving} onSave={onSave} error={error}>
+    <FormLayout summary={formatTotals(totals)} saveDisabled={!totals || saving} onSave={onSave} error={error}>
       <Text style={[styles.badge, { color: colors.text, borderColor: colors.border }]}>
         Source: {SOURCE_NAMES[draft.source]}
       </Text>
@@ -221,7 +221,7 @@ export function FoodForm({ input, day }: { input: ReviewInput; day?: string }) {
         <Text style={[styles.switchLabel, { color: colors.text }]}>Save to my foods</Text>
         <Switch accessibilityLabel="Save to my foods" value={isSaved} onValueChange={setIsSaved} />
       </View>
-    </ReviewLayout>
+    </FormLayout>
   );
 }
 

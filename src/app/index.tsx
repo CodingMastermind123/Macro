@@ -16,6 +16,7 @@ import {
   type LogEntry,
   relog,
 } from '@/db/repos/logEntries';
+import { getTargetForDay, type Target } from '@/db/repos/targets';
 import { addDays, toDayKey } from '@/domain/dates';
 import type { Nutrients } from '@/domain/types';
 
@@ -23,6 +24,8 @@ interface DayLog {
   day: string;
   entries: LogEntry[];
   totals: Nutrients | null;
+  /** The target in force that day, if any was set by then. */
+  target: Target | null;
 }
 
 export default function HomeScreen() {
@@ -42,9 +45,13 @@ export default function HomeScreen() {
   const load = useCallback(async () => {
     const request = ++latest.current;
     try {
-      const [entries, totals] = await Promise.all([getDay(db, day), getDayTotals(db, day)]);
+      const [entries, totals, target] = await Promise.all([
+        getDay(db, day),
+        getDayTotals(db, day),
+        getTargetForDay(db, day),
+      ]);
       // A slower, older request must not replace a newer day.
-      if (request === latest.current) setLog({ day, entries, totals });
+      if (request === latest.current) setLog({ day, entries, totals, target });
     } catch (reason) {
       setError(String(reason));
     }
@@ -129,7 +136,17 @@ export default function HomeScreen() {
               </Text>
               {dayButton('Next day', '›', addDays(day, 1), day === today)}
             </View>
-            {shown && <ProgressSummary totals={shown.totals} />}
+            {shown && (
+              <ProgressSummary totals={shown.totals} targets={shown.target ?? undefined} />
+            )}
+            <View style={styles.links}>
+              <Link href="/weight" style={[styles.headerLink, { color: colors.primary }]}>
+                Weight
+              </Link>
+              <Link href="/goals" style={[styles.headerLink, { color: colors.primary }]}>
+                Goal
+              </Link>
+            </View>
           </View>
         }
         ListEmptyComponent={
@@ -194,6 +211,7 @@ const styles = StyleSheet.create({
   undoText: { flex: 1, fontSize: 15 },
   undoButton: { minWidth: 64, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   undoLabel: { fontSize: 17, fontWeight: '600' },
+  links: { flexDirection: 'row', justifyContent: 'center', gap: 24 },
   headerLink: { fontSize: 17, padding: 12 },
   devLink: { fontSize: 15, padding: 16, textAlign: 'center' },
 });
